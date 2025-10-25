@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MarList - Sua Lista de Compras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* PÁGINA INICIAL */
+        .splash-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .logo-container {
+            background: white;
+            width: 150px;
+            height: 150px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        .logo {
+            font-size: 80px;
+            animation: bounce 2s infinite;
+        }
+
+        .app-title {
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .app-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 18px;
+            margin-bottom: 50px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .btn-start {
+            background: white;
+            color: #667eea;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .btn-start:active {
+            transform: translateY(-1px);
+        }
+
+        /* PÁGINA PRINCIPAL */
+        .main-app {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* PÁGINA CALCULADORA */
+        .calculadora-page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            margin: 0;
+            background: white;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 15px 25px 15px;
+            text-align: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .btn-calculadora {
+            position: absolute;
+            top: 20px;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-calculadora:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .header-icon {
+            font-size: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 25px;
+            background: #f8f9fa;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border 0.3s;
+            -webkit-appearance: none;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .lista-items {
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-nome {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-qtd {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .item-precos {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .item-preco-unit {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .item-preco-total {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .btn-remover {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-remover:hover {
+            background: #ff3838;
+        }
+
+        .total-section {
+            padding: 25px;
+            background: #f8f9fa;
+            border-top: 3px solid #e0e0e0;
+        }
+
+        .total-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .total-label {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .total-valor {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* ESTILOS CALCULADORA */
+        .calc-section {
+            padding: 25px;
+            background: white;
+        }
+
+        .calc-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .calc-input-group {
+            margin-bottom: 20px;
+        }
+
+        .calc-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .calc-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: border 0.3s;
+        }
+
+        .calc-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-calcular {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-calcular:active {
+            transform: scale(0.98);
+        }
+
+        .resultado-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .resultado-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .resultado-valor {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .resultado-detalhes {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .resultado-detalhes div {
+            margin: 8px 0;
+        }
+
+        .btn-voltar {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-voltar:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* ANIMAÇÕES */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <!-- PÁGINA INICIAL -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="logo-container">
+            <div class="logo">🛒</div>
+        </div>
+        <h1 class="app-title">MarList</h1>
+        <p class="app-subtitle">Organize suas compras com facilidade</p>
+        <button class="btn-start" onclick="iniciarApp()">Começar</button>
+    </div>
+
+    <!-- PÁGINA PRINCIPAL -->
+    <div class="main-app" id="mainApp">
+        <div class="container">
+            <div class="header">
+                <button class="btn-calculadora" onclick="abrirCalculadora()">📊 Desconto</button>
+                <div class="header-logo">
+                    <span class="header-icon">🛒</span>
+                    <h1>MarList</h1>
+                </div>
+                <p>Organize suas compras e controle seus gastos</p>
+            </div>
+
+            <div class="form-section">
+                <div class="input-group">
+                    <input type="text" id="itemNome" placeholder="Nome do produto" />
+                </div>
+                <div class="input-group">
+                    <input type="number" id="itemQtd" placeholder="Qtd" value="1" min="1" />
+                    <input type="number" id="itemPreco" placeholder="R$ 0,00" step="0.01" min="0" />
+                </div>
+                <button class="btn" onclick="adicionarItem()">Adicionar Item</button>
+            </div>
+
+            <div class="lista-items" id="listaItems">
+                <div class="empty-state">
+                    <svg fill="#999" viewBox="0 0 24 24">
+                        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                    </svg>
+                    <p>Sua lista está vazia<br>Adicione itens acima!</p>
+                </div>
+            </div>
+
+            <div class="total-section">
+                <div class="total-display">
+                    <span class="total-label">Total:</span>
+                    <span class="total-valor" id="totalValor">R$ 0,00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA CALCULADORA DE DESCONTO -->
+    <div class="calculadora-page" id="calculadoraPage">
+        <div class="container">
+            <div class="header">
+                <button class="btn-calculadora" onclick="voltarLista()">← Voltar</button>
+                <div class="header-logo">
+                    <span class="header-icon">📊</span>
+                    <h1>Calculadora</h1>
+                </div>
+                <p>Calcule descontos e economias</p>
+            </div>
+
+            <div class="calc-section">
+                <h2 class="calc-title">Calcular Desconto</h2>
+
+                <div class="calc-input-group">
+                    <label class="calc-label">Valor Original (R$)</label>
+                    <input type="number" class="calc-input" id="valorOriginal" placeholder="100,00" step="0.01" min="0">
+                </div>
+
+                <div class="calc-input-group">
+                    <label class="calc-label">Desconto (%)</label>
+                    <input type="number" class="calc-input" id="desconto" placeholder="20" step="0.01" min="0" max="100">
+                </div>
+
+                <button class="btn-calcular" onclick="calcularDesconto()">Calcular</button>
+
+                <div id="resultadoCalc" style="display: none;">
+                    <div class="resultado-box">
+                        <div class="resultado-label">Você vai pagar:</div>
+                        <div class="resultado-valor" id="valorFinal">R$ 0,00</div>
+                        <div class="resultado-detalhes">
+                            <div><strong>Valor Original:</strong> <span id="detOriginal">R$ 0,00</span></div>
+                            <div><strong>Desconto:</strong> <span id="detDesconto">0%</span></div>
+                            <div><strong>Você economiza:</strong> <span id="detEconomia">R$ 0,00</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let items = [];
+
+        function iniciarApp() {
+            document.getElementById('splashScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        function abrirCalculadora() {
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('calculadoraPage').style.display = 'block';
+        }
+
+        function voltarLista() {
+            document.getElementById('calculadoraPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        function calcularDesconto() {
+            const valorOriginal = parseFloat(document.getElementById('valorOriginal').value) || 0;
+            const desconto = parseFloat(document.getElementById('desconto').value) || 0;
+
+            if (valorOriginal <= 0) {
+                alert('Por favor, insira um valor original válido!');
+                return;
+            }
+
+            if (desconto < 0 || desconto > 100) {
+                alert('O desconto deve estar entre 0% e 100%!');
+                return;
+            }
+
+            const valorDesconto = (valorOriginal * desconto) / 100;
+            const valorFinal = valorOriginal - valorDesconto;
+
+            document.getElementById('valorFinal').textContent = `R$ ${valorFinal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('detOriginal').textContent = `R$ ${valorOriginal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('detDesconto').textContent = `${desconto.toFixed(1).replace('.', ',')}%`;
+            document.getElementById('detEconomia').textContent = `R$ ${valorDesconto.toFixed(2).replace('.', ',')}`;
+
+            document.getElementById('resultadoCalc').style.display = 'block';
+        }
+
+        function adicionarItem() {
+            const nome = document.getElementById('itemNome').value.trim();
+            const qtd = parseInt(document.getElementById('itemQtd').value) || 1;
+            const preco = parseFloat(document.getElementById('itemPreco').value) || 0;
+
+            if (nome === '') {
+                alert('Por favor, digite o nome do produto!');
+                return;
+            }
+
+            items.push({ nome, qtd, preco });
+            
+            document.getElementById('itemNome').value = '';
+            document.getElementById('itemQtd').value = '1';
+            document.getElementById('itemPreco').value = '';
+            document.getElementById('itemNome').focus();
+
+            atualizarLista();
+        }
+
+        function removerItem(index) {
+            items.splice(index, 1);
+            atualizarLista();
+        }
+
+        function atualizarLista() {
+            const listaDiv = document.getElementById('listaItems');
+            
+            if (items.length === 0) {
+                listaDiv.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="#999" viewBox="0 0 24 24">
+                            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                        <p>Sua lista está vazia<br>Adicione itens acima!</p>
+                    </div>
+                `;
+            } else {
+                listaDiv.innerHTML = items.map((item, index) => {
+                    const precoTotal = item.qtd * item.preco;
+                    return `
+                    <div class="item">
+                        <div class="item-info">
+                            <div class="item-nome">
+                                ${item.nome}
+                                <span class="item-qtd">${item.qtd}x</span>
+                            </div>
+                            <div class="item-precos">
+                                ${item.qtd > 1 ? `<span class="item-preco-unit">R$ ${item.preco.toFixed(2).replace('.', ',')} cada</span>` : ''}
+                                <span class="item-preco-total">R$ ${precoTotal.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                        </div>
+                        <button class="btn-remover" onclick="removerItem(${index})">Remover</button>
+                    </div>
+                `}).join('');
+            }
+
+            atualizarTotal();
+        }
+
+        function atualizarTotal() {
+            const total = items.reduce((sum, item) => sum + (item.qtd * item.preco), 0);
+            document.getElementById('totalValor').textContent = 
+                `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        document.getElementById('itemNome').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('itemQtd').focus();
+            }
+        });
+
+        document.getElementById('itemQtd').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('itemPreco').focus();
+            }
+        });
+
+        document.getElementById('itemPreco').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adicionarItem();
+            }
+        });
+    </script>
+</body>
+</html>
